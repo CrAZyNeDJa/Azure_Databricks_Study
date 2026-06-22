@@ -1,0 +1,323 @@
+{
+  "name": "job_formula1_lakehouse_full_refresh",
+  "email_notifications": {
+    "no_alert_for_skipped_runs": false
+  },
+  "webhook_notifications": {},
+  "timeout_seconds": 0,
+  "max_concurrent_runs": 1,
+  "tasks": [
+    {
+      "task_key": "01_ingest_circuits_file",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/formula1-project-training/Ingest Circuits File",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "01_transform_circuits_data",
+      "depends_on": [
+        {
+          "task_key": "01_ingest_circuits_file"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/01. Transform Circuits Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "02_ingest_races_file",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/formula1-project-training/Ingest Races File",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "02_transform_races_data",
+      "depends_on": [
+        {
+          "task_key": "02_ingest_races_file"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/02. Transform Races Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "01_Build_Races_Dimension",
+      "depends_on": [
+        {
+          "task_key": "01_transform_circuits_data"
+        },
+        {
+          "task_key": "02_transform_races_data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/gold/01. Build Races Dimension",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "03_ingest_constructors_file",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/formula1-project-training/Ingest Constructors File",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "03_transform_constructors_data",
+      "depends_on": [
+        {
+          "task_key": "03_ingest_constructors_file"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/03. Transform Constructors Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "04_ingest_drivers_file",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/formula1-project-training/Ingest Drivers File",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "04_transform_drivers_data",
+      "depends_on": [
+        {
+          "task_key": "04_ingest_drivers_file"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/04. Transform Drivers Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "05_ingest_results_file",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/05. Transform Results Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "05_transform_results_data",
+      "depends_on": [
+        {
+          "task_key": "05_ingest_results_file"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/05. Transform Results Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "06_ingest_sprints_file",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/formula1-project-training/Ingest Sprints File",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "06_transform_sprints_data",
+      "depends_on": [
+        {
+          "task_key": "06_ingest_sprints_file"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/silver/06.Transform Sprints Data",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "Build_Nationality_Region_Reference",
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/gold/Build Nationality Region Reference",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "02_Build_Constructors_Dimension",
+      "depends_on": [
+        {
+          "task_key": "03_transform_constructors_data"
+        },
+        {
+          "task_key": "Build_Nationality_Region_Reference"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/gold/02. Build Constructors Dimension",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "03_Build_Drivers_Dimension",
+      "depends_on": [
+        {
+          "task_key": "04_transform_drivers_data"
+        },
+        {
+          "task_key": "Build_Nationality_Region_Reference"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/gold/03. Build Drivers Dimension",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "webhook_notifications": {},
+      "disabled": false
+    },
+    {
+      "task_key": "04_Build_Results_Fact",
+      "depends_on": [
+        {
+          "task_key": "05_transform_results_data"
+        },
+        {
+          "task_key": "06_transform_sprints_data"
+        }
+      ],
+      "run_if": "ALL_SUCCESS",
+      "notebook_task": {
+        "notebook_path": "/Workspace/Users/javokhirkhalimov00@gmail.com/databricks-course/databricks-course-v2/gold/Build Result Fact",
+        "source": "WORKSPACE"
+      },
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "timeout_seconds": 0,
+      "email_notifications": {},
+      "disabled": false
+    }
+  ],
+  "job_clusters": [
+    {
+      "job_cluster_key": "01_ingest_circuits_file_cluster",
+      "new_cluster": {
+        "cluster_name": "",
+        "spark_version": "17.3.x-scala2.13",
+        "spark_conf": {
+          "spark.master": "local[*, 4]",
+          "spark.databricks.cluster.profile": "singleNode"
+        },
+        "azure_attributes": {
+          "first_on_demand": 1,
+          "availability": "SPOT_WITH_FALLBACK_AZURE",
+          "spot_bid_max_price": -1
+        },
+        "node_type_id": "Standard_D4ds_v4",
+        "custom_tags": {
+          "ResourceClass": "SingleNode"
+        },
+        "enable_elastic_disk": true,
+        "data_security_mode": "SINGLE_USER",
+        "runtime_engine": "STANDARD",
+        "num_workers": 0
+      }
+    }
+  ],
+  "queue": {
+    "enabled": true
+  },
+  "performance_target": "PERFORMANCE_OPTIMIZED"
+}

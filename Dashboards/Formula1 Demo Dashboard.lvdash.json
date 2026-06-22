@@ -1,0 +1,107 @@
+{
+  "datasets": [
+    {
+      "name": "30aa2682",
+      "displayName": "Top F1 Driver Rankings Since 2015 Season",
+      "queryLines": [
+        "USE CATALOG `formula1`;\n",
+        "USE SCHEMA `gold`;\n",
+        "\n",
+        "select * from v_driver_standing\n",
+        "where driver_name in('Max Verstappen','Lewis Hamilton')\n",
+        "and season > 2014\n",
+        "order by season;"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "de9b38a0",
+      "displayName": "Untitled Page",
+      "layout": [
+        {
+          "widget": {
+            "name": "10a24d8a",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "30aa2682",
+                  "fields": [
+                    {
+                      "name": "driver_name",
+                      "expression": "`driver_name`"
+                    },
+                    {
+                      "name": "season",
+                      "expression": "`season`"
+                    },
+                    {
+                      "name": "sum(standing)",
+                      "expression": "SUM(`standing`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "frame": {
+                "title": "Visualization 1",
+                "showTitle": true
+              },
+              "mark": {
+                "marker": {
+                  "shape": "circle"
+                },
+                "layout": "layer"
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "season",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(standing)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "driver_name",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "label": {
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 7
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED"
+    },
+    "applyModeEnabled": false
+  }
+}
