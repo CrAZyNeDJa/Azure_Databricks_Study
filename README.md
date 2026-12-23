@@ -1,51 +1,127 @@
-# 🏎️ Formula 1 Data Pipeline (Azure Databricks)
+# 🏎️ Formula 1 Lakehouse on Azure Databricks
 
-## 📌 Project Overview
-This repository contains an end-to-end data engineering pipeline built on **Azure Databricks**. It processes historical and incremental Formula 1 data (races, drivers, constructors, circuits) using PySpark and Delta Lake, transforming raw files into business-ready analytical dashboards.
+[![Azure Databricks](https://img.shields.io/badge/Azure%20Databricks-0078D4?logo=microsoftazure&logoColor=white)](https://learn.microsoft.com/azure/databricks/)
+[![PySpark](https://img.shields.io/badge/PySpark-E25A1C?logo=apachespark&logoColor=white)](https://spark.apache.org/docs/latest/api/python/)
+[![Delta Lake](https://img.shields.io/badge/Delta%20Lake-00ADD8?logo=delta&logoColor=white)](https://delta.io/)
+[![Unity Catalog](https://img.shields.io/badge/Unity%20Catalog-512BD4)](https://learn.microsoft.com/azure/databricks/data-governance/unity-catalog/)
+
+An end-to-end data engineering project that builds a **medallion lakehouse** from raw Formula 1 data (1950 to 2025), covering both a one-off **full refresh** load and a **batch-tracked incremental load** with idempotent, restartable processing. Results are served through SQL views and Databricks dashboards.
+
+> Built as a hands-on study project on Azure Databricks, extended into a reference implementation of production-style patterns: control tables, batch orchestration, and Unity Catalog governance.
+
+---
+
+## ✨ What this project demonstrates
+
+| Area | What is implemented |
+|---|---|
+| **Data modelling** | Medallion architecture (Bronze, Silver, Gold), star schema with dimensions (`dim_races`, `dim_drivers`, `dim_constructors`) and a `fact_session_results` fact table |
+| **Incremental processing** | Control table (`batch_control`), batch identification, idempotent re-runs, per-batch filtering with `batch_id` |
+| **Spark / PySpark** | DataFrame transformations, schema enforcement, deduplication, reusable helper modules loaded with `%run` |
+| **Delta Lake** | Managed Delta tables, `saveAsTable`, time travel and transaction-log exercises |
+| **Orchestration** | Databricks Lakeflow Jobs with a conditional task (run only when a batch is open) and a parent/child job design |
+| **Governance** | Unity Catalog catalogs, schemas, and volumes for landing-zone storage |
+| **BI** | SQL views for driver and constructor standings, plus exported Databricks dashboards |
+
+---
 
 ## 🏗️ Architecture
-This project strictly follows the **Medallion Architecture** to guarantee data quality and reliability:
 
-* **Landing Zone:** Raw JSON and CSV files ingested from the source.
-* **Bronze Layer:** Raw data appended to Delta tables with metadata tracking (ingestion date).
-* **Silver Layer:** Cleansed, deduplicated, and transformed data with enforced schemas.
-* **Gold Layer:** Business-level aggregates ready for BI and reporting.
-* **Control Table:** Custom batch-tracking mechanism to ensure idempotent, incremental data loads.
-* **Governance:** Secured using Databricks Unity Catalog.
+```
+ Landing Zone (JSON / CSV)                Bronze                 Silver                 Gold
+ ─────────────────────────   ──────────────────────   ────────────────────   ────────────────────────────
+  circuits.csv        ─┐                                                       dim_races
+  races.csv           ─┤     bronze.circuits          silver.circuits          dim_constructors
+  constructors.json   ─┼──►  bronze.races      ──►    silver.races      ──►    dim_drivers
+  drivers.json        ─┤     bronze.constructors      silver.constructors      fact_session_results
+  results/*.json      ─┤     bronze.drivers           silver.drivers           ref_nationality_region
+  sprints/*.json      ─┘     bronze.results           silver.results                 │
+                             bronze.sprints           silver.sprints                 ▼
+                                    ▲                                        05-analytics views
+                                    │                                   v_driver_standing
+                              control.batch_control ◄── batch tracking ─┘   v_constructor_standing
+```
 
-## 📂 Repository Structure
+The full data model lives in [`docs/images/`](docs/images/) as ERD diagrams. The design is explained step by step in [`docs/architecture.md`](docs/architecture.md).
 
-* **`/databricks-course-v1/`** * The core processing engine. Contains PySpark notebooks for environmental setup, schema creation, and the Medallion data transformations.
-* **`/formula1-incremental-load-landing/`** * The mock landing zone containing the initial raw payload data (e.g., `circuits.csv`, `drivers.json`) organized by batch.
-* **`/Lakeflow/`** * Contains the JSON blueprints for Databricks Workflows/Jobs. These configure the task dependencies, clusters, and orchestration schedules.
-* **`/Dashboards/`** * Exported JSON configurations for Databricks analytical dashboards representing the final Gold layer outputs.
+---
 
-## 🛠️ Technologies Used
-* **Compute:** Azure Databricks
-* **Languages:** Python (PySpark), SQL
-* **Storage Format:** Delta Lake, Parquet, JSON, CSV
-* **Orchestration:** Databricks Workflows (Lakeflow)
-* **Governance:** Unity Catalog
-* **Version Control:** Git via Databricks Git Folders
+## 📂 Repository structure
 
-## 🚀 Setup and Deployment Instructions
+```
+Azure_Databricks_Study/
+├── notebooks/
+│   ├── 01-fundamentals/                    # Databricks basics: notebooks, Delta Lake, Unity Catalog
+│   ├── 02-formula1-full-refresh/           # Pipeline 1: reload everything in one run
+│   └── 03-formula1-incremental-load/       # Pipeline 2: batch-tracked incremental pipeline
+├── orchestration/
+│   └── lakeflow-jobs/                      # Lakeflow job definitions (JSON + Python SDK)
+├── dashboards/                             # Exported Databricks dashboards (Gold / analytics layer)
+├── data/
+│   └── landing-zone/                       # Simulated source drops, one folder per batch (2025-01 to 2025-24)
+└── docs/
+    ├── architecture.md                     # Design decisions and layer responsibilities
+    ├── pipeline-catalog.md                 # Notebook-by-notebook index in execution order
+    ├── setup-guide.md                      # Step-by-step deployment on Azure Databricks
+    └── images/                             # ERD and architecture diagrams
+```
 
-### 1. Clone the Repository
-1. Open your Databricks Workspace.
-2. Navigate to **Workspace** -> **Users** -> **Create Git Folder**.
-3. Paste the URL of this GitHub repository.
+| Folder | Purpose | Details |
+|---|---|---|
+| `notebooks/01-fundamentals` | Core Databricks skills: magic commands, widgets, `dbutils`, Delta time travel, Unity Catalog | [Pipeline catalog](docs/pipeline-catalog.md#01-fundamentals) |
+| `notebooks/02-formula1-full-refresh` | Full medallion pipeline, all batches processed at once | [Pipeline catalog](docs/pipeline-catalog.md#02-formula1-full-refresh) |
+| `notebooks/03-formula1-incremental-load` | Incremental pipeline driven by a control table and batch loop | [Pipeline catalog](docs/pipeline-catalog.md#03-formula1-incremental-load) |
+| `orchestration/lakeflow-jobs` | Three Lakeflow jobs: batch orchestration, incremental refresh, full refresh | [Orchestration notes](orchestration/README.md) |
+| `data/landing-zone` | Mock source system: 24 batch folders of Formula 1 files | [Landing zone notes](data/README.md) |
 
-### 2. Configure the Environment
-1. Navigate to `/databricks-course-v1/00-common/01.environment-config.py`.
-2. Ensure the Unity Catalog object names (catalog, schemas) and storage volume paths match your specific Databricks environment.
-3. Run the setup notebook to initialize the `bronze`, `silver`, `gold`, and `control` schemas.
+---
 
-### 3. Deploy Orchestration
-1. Open the Databricks **Workflows** UI.
-2. Create a new Job.
-3. Switch to the **JSON (Code)** view and paste the contents from the desired configuration file inside the `/Lakeflow/` directory.
+## 🛠️ Tech stack
 
-### 4. Import Dashboards
-1. Navigate to the Databricks **Dashboards** UI.
-2. Click **Create** or **Import**.
-3. Upload the corresponding JSON file from the `/Dashboards/` directory.
+- **Compute:** Azure Databricks
+- **Languages:** Python (PySpark), SQL (Spark SQL / Databricks SQL)
+- **Storage:** Delta Lake, Parquet, JSON, CSV, Unity Catalog Volumes
+- **Orchestration:** Databricks Lakeflow Jobs, Databricks SDK for Python
+- **Governance:** Unity Catalog (catalogs, schemas, volumes)
+- **BI:** Databricks Dashboards, SQL views
+- **Version control:** Git, Databricks Git Folders
+
+---
+
+## 🚀 Getting started
+
+Follow the full guide in [`docs/setup-guide.md`](docs/setup-guide.md). In short:
+
+1. **Clone** the repo into a Databricks Git Folder.
+2. **Configure** the catalog, schemas, and volume names in each pipeline's `00-common/01.environment-config.py`.
+3. **Run** the setup notebooks (`01-setup`) to create the schemas and control tables.
+4. **Load** a landing-zone batch, then run the pipeline notebooks or the Lakeflow job.
+5. **Import** the dashboards from `dashboards/` into the Databricks Dashboards UI.
+
+---
+
+## 🗺️ Roadmap
+
+- [x] Full-refresh medallion pipeline
+- [x] Incremental pipeline with control table and batch orchestration
+- [x] Lakeflow job definitions and Unity Catalog governance
+- [x] Restructured repository and documentation
+- [ ] Data quality checks (expectations) on Silver tables
+- [ ] CI validation of notebook links and job JSON
+- [ ] Unit tests for helper modules using `pytest` and `chispa`
+
+---
+
+## 📚 Learning resources
+
+Notebooks in `01-fundamentals` follow the Databricks course material. For further reading:
+
+- [Azure Databricks documentation](https://learn.microsoft.com/azure/databricks/)
+- [Delta Lake documentation](https://docs.delta.io/)
+- [Unity Catalog documentation](https://learn.microsoft.com/azure/databricks/data-governance/unity-catalog/)
+
+---
+
+## 👤 Author
+
+**CrAZyNeDJa** · [GitHub](https://github.com/CrAZyNeDJa)
